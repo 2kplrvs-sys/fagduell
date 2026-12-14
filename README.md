@@ -18,6 +18,7 @@ Du kan også åpne `index.html` direkte i nettleseren uten GitHub.
 - **Skjerm:** nettbrett (ansikt til ansikt) eller tavle/PC (side om side).
 - **Tastatur (side om side):** blå bruker A S D F, oransje bruker H J K L. Esc avslutter.
 - **Format:** 1 mot 1 eller 2 mot 2.
+- **Nivå:** lett, middels, vanskelig eller blandet.
 - **Innstillinger:** først til 5/7/10/15 poeng, tidsgrense, minuspoeng for feil svar, lyd.
 - **Egne spørsmål:** ett per linje i feltet nederst:
   `Spørsmål ; Riktig svar ; Feil 1 ; Feil 2 ; Feil 3`
@@ -27,12 +28,18 @@ Du kan også åpne `index.html` direkte i nettleseren uten GitHub.
 Søk etter `const B=[` i `index.html`. Hvert spørsmål er en linje:
 
 ```js
-['tema','Spørsmål','Riktig svar','Feil 1','Feil 2','Feil 3','Valgfri forklaring'],
+['tema',nivå,'Spørsmål','Riktig svar','Feil 1','Feil 2','Feil 3','Valgfri forklaring'],
+```
+
+Nivå er `1` (lett), `2` (middels) eller `3` (vanskelig). Eksempel:
+
+```js
+['hms',2,'Hva står SJA for?','Sikker jobbanalyse','Sikkerhet og jobbansvar','System for jobbavvik','Sikkerhetsjournal for arbeid'],
 ```
 
 Gyldige tema: `beregning`, `ph`, `enheter`, `balanse`, `pid`, `hms`, `lab`, `prosess`, `industri`.
 
-Regneoppgavene som lages på nytt hver gang, ligger i `const G={`.
+Regneoppgavene som lages på nytt hver gang, ligger i `const G={`. Hver av dem har `l:[…]`, som sier hvilke nivåer den dekker.
 
 ## Merk
 Skrifttypene (Barlow) hentes fra Google Fonts. Uten internett brukes systemets standardskrift, og spillet virker som før.
