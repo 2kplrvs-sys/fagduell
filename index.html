@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fagduell KPL Vg2</title>
+<meta name="claude:search" content="Fagduell for Vg2 kjemiprosess- og laboratoriefag: to spillere eller to lag svarer på de samme flervalgsspørsmålene på én skjerm, og den som svarer riktig først får poenget. Skjermen deles i to fargede halvdeler, ansikt til ansikt på nettbrett eller side om side på tavla. Spørsmål om kjemiske beregninger, pH, enheter, P&ID, HMS, lab og prosessindustri, pluss egne spørsmål. Ligner en quiz- eller regneduell.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lekent, raskt og tydelig – en konkurranse i klasserommet, lesbar fra bakerste rad.
+   IDEA: et prosessanlegg-skilt / kontrollpanel: to farger, store knapper, rene felt.
+   PICTURE: selve duellbrettet – to fargefelt som møtes, med «mot» i midten.
+   COLOUR and TYPE: blå spiller #1d4ed8, oransje spiller #ea580c, hvit/blekksvart grunn; Barlow Condensed + Barlow.
+   LAYOUT: oppsett øverst som duellbanner, innstillinger under; spill i fullskjerm delt i to. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1115);--ink:light-dark(#111318,#eef0f4);--mut:light-dark(#5b6170,#9aa1b0);--line:light-dark(#e3e5ea,#262a33);--card:light-dark(#f5f6f8,#171a21);--b:#1d4ed8;--o:#ea580c;--ok:#15803d;--bad:#b91c1c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.cond{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#setup{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,40px) max(4vw,16px) 48px}
+.top{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.top h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+.top p{margin:4px 0 0;color:var(--mut);max-width:60ch}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);border-radius:18px;overflow:hidden;min-height:220px;box-shadow:0 12px 30px -18px rgba(0,0,0,.45)}
+.side{padding:clamp(18px,3vw,36px);color:#fff;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.side.b{background:linear-gradient(160deg,#2b5ff0,var(--b) 60%,#1739a8)}
+.side.o{background:linear-gradient(200deg,#fb7a2a,var(--o) 60%,#b9430a);text-align:right;align-items:end}
+.side label{font-size:15px;opacity:.9}
+.side input{width:min(100%,340px);font:700 clamp(26px,3.4vw,38px)/1.1 "Barlow Condensed",sans-serif;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);border-radius:12px;padding:8px 14px;color:#fff}
+.side.o input{text-align:right}
+.side input::placeholder{color:rgba(255,255,255,.7)}
+.mid0{background:#111318;color:#fff;display:grid;place-items:center;padding:0 clamp(10px,2vw,22px)}
+.mid0 span{font:800 clamp(28px,4vw,46px)/1 "Barlow Condensed",sans-serif;letter-spacing:.02em}
+@media(max-width:600px){.vs{grid-template-columns:1fr}.side.o{text-align:left;align-items:start}.side.o input{text-align:left}.mid0{padding:8px}}
+</style>
+<main id="setup">
+  <div class="top">
+    <div>
+      <h1>Fagduell – kjemiprosess og lab</h1>
+      <p>To mot to eller én mot én på samme skjerm. Samme spørsmål til begge – den som svarer riktig først, tar poenget.</p>
+    </div>
+  </div>
+  <div class="vs" role="group" aria-label="Spillere">
+    <div class="side b"><label for="n0" id="l0">Spiller blå</label><input id="n0" maxlength="28" placeholder="Navn" autocomplete="off"></div>
+    <div class="mid0"><span>mot</span></div>
+    <div class="side o"><label for="n1" id="l1">Spiller oransje</label><input id="n1" maxlength="28" placeholder="Navn" autocomplete="off"></div>
+  </div>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(16px,2.5vw,32px);margin-top:26px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.box h2{font-size:26px;font-weight:700;margin-bottom:10px}
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;min-height:44px}
+.chk input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--b);flex:none}
+.chk b{display:block;font-weight:600}.chk small{color:var(--mut);font-size:13px;line-height:1.3;display:block}
+.chk:has(input:checked){border-color:var(--b)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.row>span{width:150px;font-weight:600}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:var(--card);padding:10px 14px;min-height:44px;min-width:52px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.tip{color:var(--mut);font-size:14px;margin:-6px 0 14px}
+.start{margin-top:8px;width:100%;min-height:64px;border:0;border-radius:14px;background:linear-gradient(90deg,var(--b),var(--b) 50%,var(--o) 50%);color:#fff;font:800 30px/1 "Barlow Condensed",sans-serif;letter-spacing:.02em}
+.start:disabled{opacity:.45;cursor:not-allowed}
+details{margin-top:28px;border:1.5px solid var(--line);border-radius:14px;padding:4px 16px;background:var(--card)}
+summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}
+textarea{width:100%;min-height:170px;font-size:15px;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);resize:vertical}
+code{background:var(--bg);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.small{font-size:14px;color:var(--mut)}
+</style>
+  <div class="grid">
+    <section class="box">
+      <h2>Tema</h2>
+      <div class="topics" id="topics"></div>
+      <p class="small" id="tcount"></p>
+    </section>
+    <section class="box">
+      <h2>Innstillinger</h2>
+      <div class="row"><span>Format</span><div class="seg" data-k="mode"><button data-v="1">1 mot 1</button><button data-v="2">2 mot 2</button></div></div>
+      <p class="tip" id="modeTip"></p>
+      <div class="row"><span>Først til</span><div class="seg" data-k="target"><button data-v="5">5</button><button data-v="7">7</button><button data-v="10">10</button><button data-v="15">15</button></div></div>
+      <div class="row"><span>Tid per spørsmål</span><div class="seg" data-k="time"><button data-v="0">Ingen</button><button data-v="15">15 s</button><button data-v="25">25 s</button><button data-v="40">40 s</button></div></div>
+      <div class="row"><span>Skjerm</span><div class="seg" data-k="view"><button data-v="face">Nettbrett (ansikt til ansikt)</button><button data-v="side">Tavle / PC (side om side)</button></div></div>
+      <div class="row"><span>Feil svar</span><div class="seg" data-k="pen"><button data-v="0">Låst ut</button><button data-v="1">Låst ut og −1</button></div></div>
+      <div class="row"><span>Lyd</span><div class="seg" data-k="snd"><button data-v="1">På</button><button data-v="0">Av</button></div></div>
+      <button class="start" id="go">Start duellen</button>
+      <p class="small" style="margin-top:10px">Tastatur i side-om-side: blå bruker <b>A S D F</b>, oransje bruker <b>H J K L</b>.</p>
+    </section>
+  </div>
+
+  <details id="own">
+    <summary>Egne spørsmål</summary>
+    <p class="small">Ett spørsmål per linje: <code>Spørsmål ; Riktig svar ; Feil 1 ; Feil 2 ; Feil 3</code>. Huk av «Egne spørsmål» under Tema for å bruke dem. De lagres i denne nettleseren.</p>
+    <textarea id="ownTxt" spellcheck="false" placeholder="Hva er hovedproduktet i Q-meieriets tappelinje? ; Konsummelk ; Ost ; Smør ; Yoghurt"></textarea>
+    <p class="small" id="ownInfo"></p>
+  </details>
+</main>
+
+<style>
+#game{position:fixed;inset:0;display:none;background:#0b0c10;z-index:5}
+#game.on{display:grid}
+#game.face{grid-template-rows:minmax(0,1fr) auto minmax(0,1fr)}
+#game.side{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.half{position:relative;display:flex;flex-direction:column;gap:clamp(8px,1.6vh,16px);padding:clamp(12px,2.2vh,28px) clamp(12px,2.5vw,32px);color:#fff;overflow:hidden}
+.half.p0{background:var(--b)}.half.p1{background:var(--o)}
+#game.face .half.p0{transform:rotate(180deg)}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.nm{font:700 clamp(20px,3vh,30px)/1 "Barlow Condensed",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pips{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.pips i{width:clamp(10px,1.6vh,16px);height:clamp(10px,1.6vh,16px);border-radius:50%;border:2px solid rgba(255,255,255,.75)}
+.pips i.f{background:#fff;border-color:#fff}
+.sc{font:800 clamp(26px,4.5vh,44px)/1 "Barlow Condensed",sans-serif;min-width:1.6ch;text-align:right}
+.qt{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font:600 clamp(19px,3.3vh,34px)/1.2 Barlow,sans-serif;text-wrap:balance;padding:0 4px}
+.tg{font-size:clamp(12px,1.6vh,15px);opacity:.8;text-align:center;margin-bottom:-4px}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,1.2vh,12px)}
+.ans button{min-height:clamp(52px,9vh,96px);border:0;border-radius:14px;background:rgba(255,255,255,.95);color:#111318;font:600 clamp(16px,2.5vh,26px)/1.15 Barlow,sans-serif;padding:8px 10px;box-shadow:0 4px 0 rgba(0,0,0,.22);display:flex;align-items:center;gap:10px;text-align:left;touch-action:manipulation;transition:transform .08s}
+.ans button:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.22)}
+.ans button kbd{flex:none;font:700 13px/1 Barlow;background:#e5e7eb;border-radius:6px;padding:4px 6px;color:#374151;display:none}
+#game.side .ans button kbd{display:inline-block}
+.ans button.ok{background:#22c55e;color:#fff}.ans button.no{background:#7f1d1d;color:#fecaca}
+.ans button.dim{opacity:.45}
+.msg{position:absolute;inset:auto 0 0 0;padding:12px 16px;text-align:center;font:600 clamp(16px,2.4vh,22px)/1.25 Barlow;background:rgba(0,0,0,.55);transform:translateY(100%);transition:transform .2s}
+.msg.on{transform:none}
+.msg small{display:block;font-weight:500;font-size:clamp(13px,1.9vh,17px);opacity:.9;margin-top:3px}
+.mid{background:#0b0c10;color:#fff;display:flex;align-items:center;justify-content:center;gap:14px;padding:6px 12px}
+#game.side .mid{flex-direction:column;padding:12px 8px;width:86px}
+.bar{flex:1;max-width:520px;height:8px;background:#2a2d36;border-radius:4px;overflow:hidden}
+#game.side .bar{width:8px;height:auto;flex:1;max-width:none;display:flex;align-items:flex-end}
+.bar i{display:block;height:100%;width:100%;background:#facc15;transform-origin:left}
+#game.side .bar i{transform-origin:bottom}
+.qn{font:700 18px/1 "Barlow Condensed";white-space:nowrap}
+.mid button{background:#1f222b;border:1px solid #3a3e4a;border-radius:10px;padding:8px 12px;min-height:44px;color:#fff;font-size:14px}
+@media(max-width:700px){#game.side{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr)}#game.side .mid{flex-direction:row;width:auto}#game.side .bar{height:8px;width:auto}}
+</style>
+<div id="game" aria-live="polite">
+  <section class="half p0" data-p="0"><div class="hd"><span class="nm"></span><div class="pips"></div><span class="sc">0</span></div><div class="tg"></div><div class="qt"></div><div class="ans"></div><div class="msg"></div></section>
+  <div class="mid"><span class="qn" id="qn"></span><div class="bar"><i id="barI"></i></div><button id="quit">Avslutt</button></div>
+  <section class="half p1" data-p="1"><div class="hd"><span class="nm"></span><div class="pips"></div><span class="sc">0</span></div><div class="tg"></div><div class="qt"></div><div class="ans"></div><div class="msg"></div></section>
+</div>
+
+<style>
+#end{position:fixed;inset:0;display:none;z-index:9;background:rgba(10,11,15,.88);overflow:auto;padding:max(4vh,16px) 16px}
+#end.on{display:block}
+.endc{max-width:760px;margin:0 auto;background:var(--bg);color:var(--ink);border-radius:20px;overflow:hidden}
+.win{padding:28px 24px;color:#fff;text-align:center}
+.win h2{font-size:clamp(36px,6vw,56px);font-weight:800}
+.win p{margin:6px 0 0;font:600 22px/1.2 Barlow}
+.endb{padding:20px 24px 26px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btns button{flex:1 1 180px;min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:600}
+.btns button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rev{margin-top:18px;border-top:1.5px solid var(--line)}
+.rev li{padding:10px 0;border-bottom:1px solid var(--line);list-style:none}
+.rev ol{padding:0;margin:0}
+.rev .w{font-size:14px;color:var(--mut)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:1px}
+</style>
+<div id="end" role="dialog" aria-modal="true" aria-labelledby="winT">
+  <div class="endc">
+    <div class="win" id="winBox"><h2 id="winT"></h2><p id="winS"></p></div>
+    <div class="endb">
+      <div class="btns"><button class="pri" id="again">Ny duell, samme oppsett</button><button id="back">Endre oppsett</button></div>
+      <div class="rev"><h3 style="font-size:24px;margin:16px 0 4px">Gjennomgang</h3><ol id="rev"></ol></div>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const R=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const f=n=>(Math.round(n*1000)/1000).toLocaleString('nb-NO');
+const r1=n=>Math.round(n*10)/10;
+const SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+const sup=s=>String(s).split('').map(c=>SUP[c]||c).join('');
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+function opts(c,ws,u=''){
+  const S=x=>f(x)+u, a=S(c), out=[];
+  for(const w of ws){if(!isFinite(w))continue;const s=S(w);if(s!==a&&!out.includes(s))out.push(s)}
+  let k=0;while(out.length<3&&k<60){k++;const m=R([0.5,2,1.5,10,0.1,3,0.25,4]);const s=S(c===0?k:c*m);if(s!==a&&!out.includes(s))out.push(s)}
+  return {a,w:out.slice(0,3)};
+}
+
+/* Stoffer: formel, molar masse (avrundet), atommasser */
+const C=[['H₂O',18,'H = 1, O = 16'],['NaCl',58.5,'Na = 23, Cl = 35,5'],['NaOH',40,'Na = 23, O = 16, H = 1'],['HCl',36.5,'H = 1, Cl = 35,5'],['CO₂',44,'C = 12, O = 16'],['H₂SO₄',98,'H = 1, S = 32, O = 16'],['CaCO₃',100,'Ca = 40, C = 12, O = 16'],['NH₃',17,'N = 14, H = 1'],['CH₄',16,'C = 12, H = 1'],['C₂H₅OH',46,'C = 12, H = 1, O = 16'],['KMnO₄',158,'K = 39, Mn = 55, O = 16'],['C₆H₁₂O₆',180,'C = 12, H = 1, O = 16'],['HNO₃',63,'H = 1, N = 14, O = 16'],['KOH',56,'K = 39, O = 16, H = 1'],['O₂',32,'O = 16'],['N₂',28,'N = 14']];
+
+const G={
+beregning:[
+ ()=>{const c=R(C);const near=C.filter(x=>x!==c).sort((x,y)=>Math.abs(x[1]-c[1])-Math.abs(y[1]-c[1])).slice(0,3).map(x=>x[1]);return {q:`Hva er molar masse til ${c[0]}? (${c[2]})`,...opts(c[1],near,' g/mol'),ex:`Summer atommassene i ${c[0]}: ${f(c[1])} g/mol.`}},
+ ()=>{const c=R(C),n=R([0.1,0.2,0.25,0.5,1,2,3]),m=r1(n*c[1]);return {q:`Hvor mange mol er ${f(m)} g ${c[0]}? (M = ${f(c[1])} g/mol)`,...opts(n,[n*2,n/2,n*10],' mol'),ex:`n = m / M = ${f(m)} / ${f(c[1])} = ${f(n)} mol`}},
+ ()=>{const c=R(C),n=R([0.1,0.2,0.25,0.5,2,3]),m=r1(n*c[1]);return {q:`Hvor mange gram er ${f(n)} mol ${c[0]}? (M = ${f(c[1])} g/mol)`,...opts(m,[r1(c[1]/n),m*10,r1(m/10)],' g'),ex:`m = n · M = ${f(n)} · ${f(c[1])} = ${f(m)} g`}},
+ ()=>{const n=R([0.05,0.1,0.2,0.25,0.5,1]),V=R([100,200,250,500,2000]),c=n/(V/1000);return {q:`${f(n)} mol NaCl løses til ${f(V)} mL løsning. Hva blir konsentrasjonen?`,...opts(c,[n*V/1000,n/V,c*10],' mol/L'),ex:`c = n / V = ${f(n)} mol / ${f(V/1000)} L = ${f(c)} mol/L`}},
+ ()=>{const c1=R([1,2,5,10]),k=R([2,4,5,10]),V2=R([100,250,500,1000]),c2=c1/k,V1=V2/k;return {q:`Du skal lage ${V2} mL ${f(c2)} M løsning fra en ${c1} M stamløsning. Hvor mye stamløsning trenger du?`,...opts(V1,[V2*k,V2-V1,V1*2],' mL'),ex:`C₁·V₁ = C₂·V₂ → V₁ = ${f(c2)} · ${V2} / ${c1} = ${f(V1)} mL`}},
+ ()=>{const m=R([5,10,20,25,50]),t=R([100,200,250,500].filter(x=>x>m*1.5)),p=r1(m/t*100);return {q:`${m} g salt løses i ${t-m} g vann. Hva er masseprosenten salt?`,...opts(p,[r1(m/(t-m)*100),p*2,100-p],' %'),ex:`w = m(salt) / m(løsning) = ${m} / ${t} · 100 % = ${f(p)} %`}},
+ ()=>{const c=R([0.1,0.2,0.5]),V=R([25,50,100]),n=c*V/1000;return {q:`Hvor mange mol HCl er det i ${V} mL ${f(c)} M HCl?`,...opts(n,[c*V,n*10,c/V]," mol"),ex:`n = c · V = ${f(c)} · ${f(V/1000)} L = ${f(n)} mol`}}
+],
+ph:[
+ ()=>{const x=R([1,2,3,4,5]);return {q:`En løsning har [H₃O⁺] = 1·10${sup(-x)} mol/L. Hva er pH?`,...opts(x,[14-x,x+1,x-1]),ex:`pH = −log[H₃O⁺] = ${x}`}},
+ ()=>{const x=R([1,2,3,4]);return {q:`En løsning har [OH⁻] = 1·10${sup(-x)} mol/L. Hva er pH?`,...opts(14-x,[x,13-x,15-x]),ex:`pOH = ${x}, så pH = 14 − ${x} = ${14-x}`}},
+ ()=>{const c=R([0.1,0.01,0.001]),p=Math.round(-Math.log10(c));return {q:`Hva er pH i ${f(c)} M HCl (sterk syre)?`,...opts(p,[14-p,p+1,p+2]),ex:`HCl protolyserer fullstendig: [H₃O⁺] = ${f(c)} → pH = ${p}`}},
+ ()=>{const c=R([0.1,0.01,0.001]),p=14-Math.round(-Math.log10(c));return {q:`Hva er pH i ${f(c)} M NaOH (sterk base)?`,...opts(p,[14-p,p-1,7]),ex:`pOH = ${14-p}, pH = 14 − ${14-p} = ${p}`}},
+ ()=>{const d=R([1,2,3]),p=R([4,5,6]);return {q:`pH synker fra ${p} til ${p-d}. Hvor mange ganger høyere er [H₃O⁺] nå?`,...opts(10**d,[d,2*d,10**d*10]),ex:`Hver pH-enhet er en faktor 10: 10${sup(d)} = ${10**d}`}}
+],
+enheter:[
+ ()=>{const b=R([0.5,1,2,2.5,4,10]);return {q:`${f(b)} bar = ? kPa`,...opts(b*100,[b*10,b*1000,b*101.3],' kPa'),ex:`1 bar = 100 kPa`}},
+ ()=>{const t=R([-20,20,25,60,80,100]);return {q:`${t} °C = ? K`,...opts(t+273,[t-273,t+100,273-t],' K'),ex:`K = °C + 273`}},
+ ()=>{const q=R([3,6,12,30,60]);return {q:`En pumpe leverer ${q} m³/h. Hvor mange liter per minutt er det?`,...opts(q*1000/60,[q*60,q*1000,q*10],' L/min'),ex:`${q} m³/h = ${q*1000} L/h, delt på 60 = ${f(q*1000/60)} L/min`}},
+ ()=>{const v=R([50,250,500,750,1500]);return {q:`${v} mL = ? L`,...opts(v/1000,[v/100,v*1000,v/10],' L'),ex:`1 L = 1000 mL`}},
+ ()=>{const k=R([250,500,1000,2000]);return {q:`En prosess produserer ${k} kg/h. Hvor mange tonn per døgn er det?`,...opts(k*24/1000,[k/1000,k*24,k*24/100],' t/døgn'),ex:`${k} kg/h · 24 h = ${k*24} kg = ${f(k*24/1000)} tonn`}},
+ ()=>{const m=R([2,12,35,80]);return {q:`${m} mg/L tilsvarer hvor mange g/m³?`,...opts(m,[m/1000,m*1000,m/10],' g/m³'),ex:`1 mg/L = 1 g/m³ (1 m³ = 1000 L, 1 g = 1000 mg)`}},
+ ()=>{const v=R([2,5,10,25]);return {q:`${v} m³ = ? L`,...opts(v*1000,[v*100,v*10,v*10000],' L'),ex:`1 m³ = 1000 L`}}
+],
+balanse:[
+ ()=>{const a=R([400,500,600,800]),b=R([100,150,200,250]),p=R([450,500,550].filter(x=>x<a+b));return {q:`Inn i en blander går ${a} kg/h råstoff og ${b} kg/h vann. Ut går ${p} kg/h produkt. Hvor mye går til avfall/biprodukt?`,...opts(a+b-p,[a+b+p,a-p,a+b],' kg/h'),ex:`Inn = Ut → ${a} + ${b} = ${p} + x → x = ${a+b-p} kg/h`}},
+ ()=>{const a=R([40,50,60,80]),b=R([10,20,30]);return {q:`En tank har innstrøm ${a} L/min og utstrøm ${b} L/min. Hvor mye øker volumet på 10 min?`,...opts((a-b)*10,[(a+b)*10,a-b,(a-b)*60],' L'),ex:`Akkumulering = (inn − ut) · tid = (${a} − ${b}) · 10 = ${(a-b)*10} L`}},
+ ()=>{const m=R([100,200]),x=R([10,20,30,40]),k=R([1,3]),n=x/(1+k);return {q:`${m} kg løsning med ${x} % salt blandes med ${m*k} kg rent vann. Hva blir ny masseprosent?`,...opts(n,[x,x*2,x/3],' %'),ex:`Salt: ${m*x/100} kg i ${m+m*k} kg → ${f(n)} %`}},
+ ()=>{const m=R([1,2,5,10]),d=R([10,20,50]),Q=r1(4.2*m*d);return {q:`Hvor mye energi trengs for å varme ${m} kg vann ${d} °C? (c = 4,2 kJ/kg·K)`,...opts(Q,[m*d,r1(4.2*d),Q*10],' kJ'),ex:`Q = m · c · ΔT = ${m} · 4,2 · ${d} = ${f(Q)} kJ`}},
+ ()=>{const T=R([200,400,500,800]),p=R([75,80,90,95]),F=T*p/100;return {q:`Teoretisk utbytte er ${T} kg, men du får ${F} kg produkt. Hva er utbyttet?`,...opts(p,[100-p,r1(T/F*100),p-10],' %'),ex:`Utbytte = faktisk / teoretisk = ${F} / ${T} · 100 % = ${p} %`}}
+]
+};
+
+/* Spørsmålsbank: [tema, spørsmål, riktig, feil, feil, feil, forklaring?] */
+const B=[
+['ph','Hvilken pH har en nøytral løsning ved 25 °C?','7','0','14','1'],
+['ph','En buffer er en løsning som …','motstår endring i pH','alltid har pH 7','bare inneholder sterk syre','leder strøm dårlig'],
+['ph','Hva er en syre etter Brønsted?','En protongiver','En protonmottaker','En elektronmottaker','Et stoff med pH over 7'],
+['ph','Hva dannes når en syre nøytraliseres med en base?','Salt og vann','Bare gass','Hydrogen og oksygen','En ny syre'],
+['pid','Hva betyr TIC i et P&ID?','Temperaturindikator og -regulator','Temperaturtransmitter','Trykkindikator','Temperaturbryter'],
+['pid','Hva betyr første bokstav F i FT eller FIC?','Strømning (flow)','Fuktighet','Filter','Frekvens'],
+['pid','Hva er en LIC?','Nivåindikator og -regulator','Lysindikator','Nivåbryter for lavt nivå','Ledningsevnemåler'],
+['pid','Hva måler en PT?','Trykk','Temperatur','pH','Strømning'],
+['pid','Hva er oppgaven til en PSV?','Slippe ut trykk ved overtrykk','Regulere strømning','Ta prøver','Stenge ved lavt nivå','PSV = trykksikkerhetsventil (pressure safety valve).'],
+['pid','Hvilken bokstav brukes for nivå i instrumentkoder?','L','N','V','H'],
+['pid','Hva viser et blokkskjema?','Hovedtrinnene i prosessen som bokser','Alle ventiler og instrumenter','Elektriske koblinger','Rørdimensjoner'],
+['pid','Hvilket skjema viser mest detaljer om instrumenter og regulering?','P&ID','Blokkskjema','Prosessflytskjema (PFD)','Situasjonsplan'],
+['pid','En instrumentsirkel med vannrett strek gjennom betyr at instrumentet …','er tilgjengelig i kontrollrommet','står ute i felt','er ute av drift','er en pumpe'],
+['pid','Hva er settpunkt i en reguleringssløyfe?','Ønsket verdi for prosessvariabelen','Målt verdi','Signalet til ventilen','Alarmgrensen'],
+['pid','Hva kalles forskjellen mellom settpunkt og målt verdi?','Reguleringsavvik','Pådrag','Dødtid','Hysterese'],
+['pid','Hva gjør I-leddet i en PID-regulator?','Fjerner varig avvik over tid','Reagerer på hvor fort avviket endres','Gir bare et fast pådrag','Slår av reguleringen'],
+['pid','Hva er ventilens feilsikre stilling?','Stillingen den går til hvis luft eller strøm faller bort','Stillingen ved normal drift','Halvåpen stilling','Stillingen ved oppstart'],
+['pid','I en reguleringssløyfe er ventilen …','pådragsorganet','måleelementet','regulatoren','transmitteren'],
+['hms','Hvor mange seksjoner har et sikkerhetsdatablad (SDS)?','16','8','12','20'],
+['hms','Hvilken seksjon i sikkerhetsdatabladet gir førstehjelpstiltak?','Seksjon 4','Seksjon 2','Seksjon 8','Seksjon 11'],
+['hms','Hvilken seksjon i sikkerhetsdatabladet beskriver personlig verneutstyr?','Seksjon 8','Seksjon 4','Seksjon 7','Seksjon 13'],
+['hms','Farepiktogram der væske etser en hånd og en metallplate betyr …','Etsende','Akutt giftig','Oksiderende','Miljøskadelig'],
+['hms','Farepiktogram med flamme over en sirkel betyr …','Oksiderende','Brannfarlig','Eksplosivt','Gass under trykk'],
+['hms','Farepiktogram med dødningehode betyr …','Akutt giftig','Etsende','Helseskadelig','Eksplosivt'],
+['hms','Farepiktogram med silhuett av en person med «stjerne» på brystet betyr …','Alvorlig helsefare (f.eks. kreftfremkallende)','Akutt giftig','Irriterende','Gass under trykk'],
+['hms','Hva står SJA for?','Sikker jobbanalyse','Sikkerhet og jobbansvar','System for jobbavvik','Sikkerhetsjournal for arbeid'],
+['hms','Hvilken forskrift krever systematisk HMS-arbeid i alle virksomheter?','Internkontrollforskriften','Matloven','Plan- og bygningsloven','Opplæringsloven'],
+['hms','Hva gjør du først hvis du får lut i øyet?','Skyller med mye vann med en gang','Nøytraliserer med syre','Tørker med papir','Venter og ser'],
+['hms','Hvorfor heller vi syre i vann, og ikke vann i syre?','Det utvikles mye varme, og det kan sprute','Syren blir svakere','Vannet fordamper ikke','Det er bare tradisjon'],
+['hms','Hva er riktig rekkefølge i tiltakshierarkiet (best først)?','Fjerne faren → tekniske → organisatoriske → verneutstyr','Verneutstyr → tekniske → fjerne faren → organisatoriske','Organisatoriske → verneutstyr → tekniske → fjerne faren','Tekniske → verneutstyr → organisatoriske → fjerne faren'],
+['hms','Brannklasse B gjelder …','Brennbare væsker','Faste stoffer som tre og papir','Gasser','Metaller'],
+['hms','Hva betyr ATEX-merking på utstyr?','Godkjent for eksplosjonsfarlige områder','Tåler sterke syrer','Er vanntett','Er energieffektivt'],
+['hms','Hvorfor låser og merker vi utstyr før vedlikehold?','For at det ikke skal startes eller slippe løs energi under arbeidet','For å vise hvem som eier det','For å spare strøm','Fordi det er pent'],
+['hms','Hvilken etat fører tilsyn med arbeidsmiljøet i bedrifter?','Arbeidstilsynet','Mattilsynet','Miljødirektoratet','Statens vegvesen'],
+['lab','Hvilket utstyr brukes til å tilsette titrant med nøyaktig volumavlesning?','Byrette','Begerglass','Målesylinder','Erlenmeyerkolbe'],
+['lab','Hvilket utstyr gir en løsning med nøyaktig totalvolum?','Målekolbe','Begerglass','Erlenmeyerkolbe','Målesylinder'],
+['lab','Hvilken farge har fenolftalein i basisk løsning?','Rosa/lilla','Fargeløs','Gul','Blå'],
+['lab','Punktet der stoffmengdene av syre og base er like i en titrering, kalles …','Ekvivalenspunktet','Endepunktet','Smeltepunktet','Nullpunktet','Endepunktet er der indikatoren skifter farge – helst nær ekvivalenspunktet.'],
+['lab','Hva betyr nøyaktighet (riktighet) for en måling?','Hvor nær målingen er den sanne verdien','Hvor like gjentatte målinger er','Hvor mange desimaler du oppgir','Hvor raskt du måler'],
+['lab','Hva betyr presisjon?','Hvor like gjentatte målinger er','Hvor nær sann verdi målingen er','At instrumentet er nytt','At svaret er rundet av'],
+['lab','Hva brukes en eksikator til?','Kjøle og oppbevare prøver uten fuktighet','Varme opp prøver','Blande løsninger','Måle volum'],
+['lab','Hvordan leser du av volumet i en byrette?','I bunnen av menisken, i øyehøyde','På toppen av menisken, ovenfra','Midt i væskesøylen','Når kranen er åpen'],
+['lab','Hva er en blindprøve?','En prøve uten analytt som behandles likt','En prøve uten merking','En prøve med dobbel mengde','En prøve som ikke analyseres'],
+['lab','Hvorfor kalibrerer vi pH-meteret med bufferløsninger?','For å sikre at målingene blir riktige','For å rengjøre elektroden','For å øke pH','For å fjerne luftbobler'],
+['lab','Lambert–Beers lov sier at absorbans er proporsjonal med …','konsentrasjonen','temperaturen','trykket','pH'],
+['lab','Hva måler konduktivitet?','Løsningens evne til å lede strøm (ioner)','Mengden oppløst oksygen','Hvor sur løsningen er','Tettheten'],
+['lab','Hvorfor kjører vi parallelle prøver?','For å vurdere presisjon og avdekke feil','For å bruke opp kjemikalier','For å spare tid','Fordi én prøve aldri er nok til å finne pH'],
+['prosess','Destillasjon skiller stoffer på grunnlag av forskjell i …','kokepunkt','tetthet','partikkelstørrelse','farge'],
+['prosess','Sentrifugering skiller stoffer på grunnlag av forskjell i …','tetthet','kokepunkt','løselighet','farge'],
+['prosess','Filtrering skiller stoffer på grunnlag av …','partikkelstørrelse','kokepunkt','tetthet','pH'],
+['prosess','Hva er kavitasjon i en pumpe?','Dampbobler dannes og kollapser fordi trykket blir for lavt','Pumpen går tørr for olje','Motoren blir overopphetet','Lekkasje i pakningen'],
+['prosess','Hvorfor er motstrøms varmeveksler mer effektiv enn medstrøms?','Temperaturforskjellen holdes stor gjennom hele veksleren','Strømmene blander seg','Den har ingen varmetap','Den trenger ingen pumpe'],
+['prosess','Hvilken pumpetype gir nesten konstant volumstrøm uansett mottrykk?','Fortrengningspumpe (stempel/membran)','Sentrifugalpumpe','Vifte','Ejektor'],
+['prosess','En katalysator …','øker reaksjonsfarten uten selv å bli forbrukt','forskyver likevekten mot produktene','blir til produkt','senker utbyttet'],
+['prosess','En eksoterm reaksjon …','avgir varme','tar opp varme','skjer bare ved lav temperatur','gir aldri produkt'],
+['prosess','Hva skjer med kokepunktet til vann når trykket øker?','Det øker','Det synker','Det endres ikke','Vannet fryser'],
+['prosess','Hva er en kontinuerlig prosess?','Råstoff inn og produkt ut hele tiden','Produksjon i avgrensede porsjoner','En prosess som aldri stopper for vedlikehold','En prosess uten operatører'],
+['prosess','Hva er en batch-prosess?','Produksjon i avgrensede porsjoner','Produksjon uten stopp','En prosess uten råstoff','En prosess med bare én pumpe'],
+['prosess','Hva er hensikten med pasteurisering av melk?','Drepe sykdomsfremkallende mikrober med varme','Fjerne fett','Gjøre melken søtere','Øke holdbarheten med kjemikalier'],
+['prosess','Hva står CCP for i HACCP?','Kritisk styringspunkt','Kjemisk kontrollprøve','Kontinuerlig prosesspunkt','Kvalitetskontrollplan'],
+['prosess','Hva gjør en inndamper?','Fjerner vann ved å koke det av','Kjøler ned væske','Blander to væsker','Øker trykket'],
+['industri','Hvilken prosess lager ammoniakk fra nitrogen og hydrogen?','Haber–Bosch','Hall–Héroult','Ostwald','Kraftprosessen'],
+['industri','Hall–Héroult-prosessen produserer …','Aluminium','Silisium','Ammoniakk','Klor'],
+['industri','Ostwald-prosessen produserer …','Salpetersyre','Svovelsyre','Ammoniakk','Natronlut'],
+['industri','Hva er hovedbestanddelen i tre som blir til papir?','Cellulose','Lignin','Stivelse','Protein'],
+['industri','Hvilket stoff fjernes fra tre for å lage sterk, lys kjemisk masse?','Lignin','Cellulose','Vann','Sukker'],
+['industri','Polyetylen lages av monomeren …','Eten','Propen','Vinylklorid','Styren'],
+['industri','Ved elektrolyse skjer oksidasjon ved …','anoden','katoden','begge elektrodene','ingen av elektrodene'],
+['industri','Hva betyr sirkulær økonomi?','Ressurser holdes i kretsløp gjennom gjenbruk og gjenvinning','All produksjon skjer i runde tanker','Bare fornybar energi brukes','Avfall brennes'],
+['industri','CCS står for …','Fangst og lagring av CO₂','Kjemisk kontrollsystem','Kontinuerlig kvalitetssikring','Klorfri cellulose'],
+['industri','Hvorfor tilsettes fellingskjemikalier (f.eks. jernklorid) i vannrensing?','For å samle små partikler og fosfor i større fnokker','For å drepe alle bakterier','For å gi vannet farge','For å øke pH til 14'],
+['industri','Hva måler BOF i avløpsvann?','Oksygenet som brukes til biologisk nedbrytning av organisk stoff','Mengden tungmetaller','Hvor surt vannet er','Temperaturen'],
+['industri','Hvilket utslipp er hovedårsaken til sur nedbør?','Svoveldioksid (SO₂)','Argon','Vanndamp','Helium'],
+['industri','Hvem gir utslippstillatelser til prosessindustrien i Norge?','Miljødirektoratet','Arbeidstilsynet','Mattilsynet','Skatteetaten'],
+['industri','Silisium produseres i smelteovner av kvarts og …','karbon (kull, koks, flis)','kalkstein','natriumklorid','svovel'],
+['industri','Hydrogen produseres i dag mest ved dampreformering av …','naturgass (metan)','sjøvann','kalkstein','biomasse']
+];
+
+const T=[
+ ['beregning','Kjemiske beregninger','Molar masse, mol, konsentrasjon, fortynning'],
+ ['ph','pH, syrer og baser','pH-regning, buffer, nøytralisering'],
+ ['enheter','Enheter og omregning','Trykk, temperatur, volum, strømning'],
+ ['balanse','Masse- og energibalanse','Inn = ut, akkumulering, utbytte, Q = m·c·ΔT'],
+ ['pid','Flytskjema, P&ID og regulering','Instrumentkoder, sløyfer, symboler'],
+ ['hms','HMS og farlige stoffer','SDS, farepiktogram, tiltak, regelverk'],
+ ['lab','Laboratoriearbeid og analyse','Utstyr, titrering, kvalitet på målinger'],
+ ['prosess','Prosessteknikk og utstyr','Separasjon, pumper, varmevekslere'],
+ ['industri','Prosessindustri og miljø','Norsk industri, vann og avløp, bærekraft'],
+ ['egne','Egne spørsmål','Fra feltet nederst på siden']
+];
+
+/* Oppsett */
+const def={n0:'',n1:'',topics:T.slice(0,9).map(t=>t[0]),mode:'1',target:'7',time:'25',view:'face',pen:'0',snd:'1'};
+const cfg=Object.assign({},def,store.get('fd_cfg',{}));
+$('#n0').value=cfg.n0;$('#n1').value=cfg.n1;
+$('#ownTxt').value=store.get('fd_own','');
+
+$('#topics').innerHTML=T.map(t=>`<label class="chk"><input type="checkbox" value="${t[0]}"${cfg.topics.includes(t[0])?' checked':''}><span><b>${t[1]}</b><small>${t[2]}</small></span></label>`).join('');
+function segs(){for(const s of $$('.seg')){for(const b of s.children)b.setAttribute('aria-pressed',String(b.dataset.v===cfg[s.dataset.k]))}
+  const two=cfg.mode==='2';$('#l0').textContent=two?'Lag blå':'Spiller blå';$('#l1').textContent=two?'Lag oransje':'Spiller oransje';
+  $('#n0').placeholder=two?'f.eks. Ola og Kari':'Navn';$('#n1').placeholder=two?'f.eks. Ali og Sara':'Navn';
+  $('#modeTip').textContent=two?'To elever deler én side. De må bli enige før de trykker – snakk lavt!':'Én elev på hver side.';}
+for(const s of $$('.seg'))s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg[s.dataset.k]=b.dataset.v;segs();save()});
+function own(){return $('#ownTxt').value.split('\n').map(l=>l.split(';').map(x=>x.trim())).filter(p=>p.length>=3&&p[0]&&p[1]&&p[2]).map(p=>['egne',p[0],p[1],...p.slice(2,5)])}
+function check(){cfg.topics=$$('#topics input:checked').map(i=>i.value);const o=own().length;
+  $('#ownInfo').textContent=o?`${o} egne spørsmål klare.`:'Ingen gyldige egne spørsmål ennå.';
+  let ok=cfg.topics.length>0;if(cfg.topics.length===1&&cfg.topics[0]==='egne'&&o<3)ok=false;
+  $('#go').disabled=!ok;$('#tcount').textContent=ok?`${cfg.topics.length} tema valgt.`:'Velg minst ett tema (egne spørsmål alene krever minst tre).';}
+function save(){cfg.n0=$('#n0').value;cfg.n1=$('#n1').value;store.set('fd_cfg',cfg);store.set('fd_own',$('#ownTxt').value)}
+$('#topics').addEventListener('change',()=>{check();save()});
+$('#ownTxt').addEventListener('input',()=>{check();save()});
+$('#n0').addEventListener('input',save);$('#n1').addEventListener('input',save);
+segs();check();
+
+/* Lyd */
+let ac=null;
+function beep(fr,d,type='sine'){if(cfg.snd!=='1')return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=fr;g.gain.setValueAtTime(.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+
+/* Spill */
+const S={};const H=[...$$('.half')];
+const names=()=>[cfg.n0.trim()||(cfg.mode==='2'?'Lag blå':'Blå'),cfg.n1.trim()||(cfg.mode==='2'?'Lag oransje':'Oransje')];
+const KEYS=[['a','s','d','f'],['h','j','k','l']];
+function pips(){H.forEach((h,p)=>{h.querySelector('.sc').textContent=S.sc[p];const t=+cfg.target;h.querySelector('.pips').innerHTML=t<=15?Array.from({length:t},(_,i)=>`<i class="${i<S.sc[p]?'f':''}"></i>`).join(''):''})}
+function start(){save();try{ac=ac||new AudioContext();ac.resume&&ac.resume()}catch(e){}
+  const bank=[...B,...own()].filter(b=>cfg.topics.includes(b[0]));
+  Object.assign(S,{sc:[0,0],qn:0,log:[],bank:shuf(bank),gen:cfg.topics.filter(t=>G[t]),over:false,timer:null});
+  const g=$('#game');g.className='on '+cfg.view;$('#end').classList.remove('on');
+  const nm=names();H.forEach((h,p)=>{h.querySelector('.nm').textContent=nm[p]});pips();
+  try{if(document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}
+  next();}
+function makeQ(){
+  const t=R(cfg.topics);const bankT=S.bank.filter(b=>b[0]===t);const gens=G[t]||[];
+  const useGen=gens.length&&(!bankT.length||Math.random()<gens.length/(gens.length+bankT.length)+.15);
+  if(useGen){const q=R(gens)();q.t=t;return q}
+  if(bankT.length){const b=bankT[0];S.bank.splice(S.bank.indexOf(b),1);return {t,q:b[1],a:b[2],w:b.slice(3,6).filter(Boolean),ex:b[6]||''}}
+  if(S.bank.length){const b=S.bank.shift();return {t:b[0],q:b[1],a:b[2],w:b.slice(3,6).filter(Boolean),ex:b[6]||''}}
+  if(S.gen.length){const tt=R(S.gen);const q=R(G[tt])();q.t=tt;return q}
+  S.bank=shuf([...B,...own()].filter(b=>cfg.topics.includes(b[0])));return makeQ();}
+function next(){
+  clearInterval(S.timer);S.qn++;S.lock=[false,false];S.done=false;
+  const q=makeQ();q.ch=shuf([q.a,...q.w]);q.ci=q.ch.indexOf(q.a);S.q=q;
+  const tl=(T.find(x=>x[0]===q.t)||['','',''])[1];
+  $('#qn').textContent='Spørsmål '+S.qn;
+  H.forEach((h,p)=>{h.querySelector('.tg').textContent=tl;h.querySelector('.qt').textContent=q.q;
+    const a=h.querySelector('.ans');a.innerHTML='';
+    q.ch.forEach((c,i)=>{const b=document.createElement('button');const k=document.createElement('kbd');k.textContent=KEYS[p][i].toUpperCase();const s=document.createElement('span');s.textContent=c;b.append(k,s);b.addEventListener('pointerdown',e=>{e.preventDefault();answer(p,i)});b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();answer(p,i)}});a.append(b)});
+    h.querySelector('.msg').classList.remove('on')});
+  const bar=$('#barI');const tm=+cfg.time;
+  if(tm){const t0=Date.now();const side=cfg.view==='side'&&innerWidth>700;bar.style.transform='none';
+    S.timer=setInterval(()=>{const r=Math.max(0,1-(Date.now()-t0)/(tm*1000));bar.style.transform=side?`scaleY(${r})`:`scaleX(${r})`;bar.style.background=r<.25?'#ef4444':'#facc15';if(r<=0){clearInterval(S.timer);finish(-1)}},100)}
+  else{bar.style.transform='none';bar.style.background='#3a3e4a'}}
+function msg(p,html){const m=H[p].querySelector('.msg');m.innerHTML=html;m.classList.add('on')}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function answer(p,i){
+  if(S.done||S.lock[p]||!$('#game').classList.contains('on'))return;
+  const btn=H[p].querySelectorAll('.ans button')[i];
+  if(i===S.q.ci){S.sc[p]++;beep(880,.12);setTimeout(()=>beep(1320,.18),110);finish(p)}
+  else{S.lock[p]=true;btn.classList.add('no');beep(180,.25,'square');
+    if(cfg.pen==='1'&&S.sc[p]>0)S.sc[p]--;pips();
+    H[p].querySelectorAll('.ans button').forEach(b=>{if(!b.classList.contains('no'))b.classList.add('dim')});
+    msg(p,'Feil! Du er låst til neste spørsmål.');
+    if(S.lock[0]&&S.lock[1])finish(-1)}}
+function finish(w){
+  if(S.done)return;S.done=true;clearInterval(S.timer);pips();
+  const nm=names(),q=S.q;S.log.push({q:q.q,a:q.a,w,ex:q.ex});
+  H.forEach((h,p)=>{h.querySelectorAll('.ans button').forEach((b,i)=>{b.classList.remove('dim');if(i===q.ci)b.classList.add('ok');else if(!b.classList.contains('no'))b.classList.add('dim')});
+    const head=w===p?'Riktig! +1 poeng':w===-1?(S.lock[0]&&S.lock[1]?'Ingen fikk det til':'Tiden er ute'):`${esc(nm[w])} var raskest`;
+    msg(p,`${head}<small>Svar: ${esc(q.a)}${q.ex?' – '+esc(q.ex):''}</small>`)});
+  const t=+cfg.target;const won=S.sc.findIndex(s=>s>=t);
+  const capped=S.qn>=t*4;
+  setTimeout(()=>{if(!$('#game').classList.contains('on'))return;if(won>=0||capped)end();else next()},q.ex?3200:2200);}
+function end(){clearInterval(S.timer);
+  const nm=names();const w=S.sc[0]===S.sc[1]?-1:(S.sc[0]>S.sc[1]?0:1);
+  $('#winBox').style.background=w===0?'var(--b)':w===1?'var(--o)':'linear-gradient(90deg,var(--b),var(--o))';
+  $('#winT').textContent=w===-1?'Uavgjort!':`${nm[w]} vinner!`;
+  $('#winS').textContent=`${nm[0]} ${S.sc[0]} – ${S.sc[1]} ${nm[1]}`;
+  if(w>=0){beep(660,.15);setTimeout(()=>beep(880,.15),150);setTimeout(()=>beep(1100,.3),300)}
+  $('#rev').innerHTML=S.log.map(l=>`<li><span class="dot" style="background:${l.w===0?'var(--b)':l.w===1?'var(--o)':'#9ca3af'}"></span>${esc(l.q)}<div class="w"><b>${esc(l.a)}</b>${l.ex?' · '+esc(l.ex):''} · ${l.w>=0?esc(nm[l.w])+' svarte riktig':'ingen poeng'}</div></li>`).join('');
+  $('#end').classList.add('on');$('#again').focus();}
+function stop(){clearInterval(S.timer);$('#game').className='';$('#end').classList.remove('on');try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
+$('#go').addEventListener('click',start);
+$('#again').addEventListener('click',start);
+$('#back').addEventListener('click',stop);
+$('#quit').addEventListener('click',()=>{if(S.log&&S.log.length){$('#game').className='';end()}else stop()});
+document.addEventListener('keydown',e=>{if(!$('#game').classList.contains('on')||e.repeat)return;const k=e.key.toLowerCase();
+  for(let p=0;p<2;p++){const i=KEYS[p].indexOf(k);if(i>=0){e.preventDefault();answer(p,i)}}
+  if(k==='escape')$('#quit').click()});
+}
+</script>
+</body>
+</html>
